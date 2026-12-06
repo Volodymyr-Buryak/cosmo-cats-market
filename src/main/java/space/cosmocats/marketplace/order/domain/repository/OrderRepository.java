@@ -8,9 +8,11 @@ import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 
 public interface OrderRepository {
     List<Order> findAll();
-    Optional<Order> findById(UUID id);
-    Optional<Order> findByIdForUpdate(UUID id);
     Order create(Order order);
-    boolean updateStatus(UUID id, OrderStatus status);
     boolean deleteById(UUID id);
+    Optional<Order> findById(UUID id);
+    List<Order> findByBuyerId(UUID buyerId);
+    Optional<Order> findByIdForUpdate(UUID id);
+    boolean updateStatus(UUID id, OrderStatus status);
+    Optional<Order> findByIdAndBuyerId(UUID id, UUID buyerId);
 }

@@ -1,4 +1,4 @@
-@startuml
+@startuml marketplace-database-schema-lab-4
 
 top to bottom direction
 skinparam nodesep 120
@@ -35,6 +35,14 @@ entity products {
   category_id : UUID <<FK>>
 }
 
+entity buyer_identities {
+  buyer_id : UUID <<PK>>
+  --
+  provider : VARCHAR(16)
+  issuer : TEXT
+  subject : TEXT
+}
+
 entity orders {
   id : UUID <<PK>>
   --
@@ -59,6 +67,7 @@ categories |o-left-o{ categories : parent_id → id
 categories ||-down-o{ products : category_id → id
 orders ||-down-o{ order_items : order_id → id
 products ||-right-o{ order_items : product_id → id
+buyer_identities |o.down.o{ orders : buyer_id → buyer_id\nlogical link (no FK)
 
 categories -[hidden]right- orders
 

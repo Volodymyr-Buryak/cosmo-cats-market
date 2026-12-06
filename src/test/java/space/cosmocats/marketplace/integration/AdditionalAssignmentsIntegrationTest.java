@@ -1,18 +1,22 @@
 package space.cosmocats.marketplace.integration;
 
 import java.util.UUID;
+
+import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
-import jakarta.persistence.EntityManager;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import space.cosmocats.marketplace.order.application.service.OrderReportService;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import space.cosmocats.marketplace.product.persistence.repository.CategoryRepositoryAdapter;
+
+import space.cosmocats.marketplace.order.application.service.OrderReportService;
 import space.cosmocats.marketplace.product.persistence.mapper.CategoryPersistenceMapperImpl;
+import space.cosmocats.marketplace.product.persistence.repository.CategoryRepositoryAdapter;
 import space.cosmocats.marketplace.order.persistence.repository.OrderReportRepositoryAdapter;
 
 import static org.assertj.core.api.Assertions.assertThat;

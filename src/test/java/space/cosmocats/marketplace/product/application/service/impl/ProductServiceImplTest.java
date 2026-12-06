@@ -14,23 +14,25 @@ import org.mockito.Mock;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.dao.DataIntegrityViolationException;
+
 import space.cosmocats.marketplace.common.pagination.PageResult;
 import space.cosmocats.marketplace.product.domain.model.Product;
 import space.cosmocats.marketplace.product.domain.model.Category;
-import space.cosmocats.marketplace.product.domain.repository.CategoryRepository;
-import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
-import space.cosmocats.marketplace.product.application.exception.ProductConflictException;
-import org.springframework.dao.DataIntegrityViolationException;
 import space.cosmocats.marketplace.product.domain.model.value.Money;
 import space.cosmocats.marketplace.product.domain.model.value.Quantity;
 import space.cosmocats.marketplace.product.domain.repository.ProductSort;
 import space.cosmocats.marketplace.product.domain.repository.ProductCriteria;
 import space.cosmocats.marketplace.product.domain.repository.ProductRepository;
+import space.cosmocats.marketplace.product.domain.repository.CategoryRepository;
+import space.cosmocats.marketplace.product.application.exception.ProductConflictException;
 import space.cosmocats.marketplace.product.application.exception.ProductNotFoundException;
+import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
 
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 

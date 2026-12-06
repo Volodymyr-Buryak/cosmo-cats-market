@@ -19,19 +19,20 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
-import space.cosmocats.marketplace.order.domain.model.Order;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+
+import space.cosmocats.marketplace.order.domain.model.Order;
 import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 import space.cosmocats.marketplace.product.domain.model.value.Money;
 import space.cosmocats.marketplace.order.domain.model.value.OrderItem;
 import space.cosmocats.marketplace.product.domain.model.value.Quantity;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import space.cosmocats.marketplace.order.application.service.OrderService;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import space.cosmocats.marketplace.order.application.service.impl.OrderServiceImpl;
 import space.cosmocats.marketplace.order.application.exception.OrderConflictException;
 import space.cosmocats.marketplace.order.application.exception.OrderNotFoundException;
@@ -143,6 +144,43 @@ class OrderPersistenceIntegrationTest extends PostgreSqlIntegrationTest {
         List<Order> orders = orderService.getAllOrders();
 
         assertThat(orders).extracting(Order::getId).containsExactly(first.getId(), second.getId());
+    }
+
+    @Test
+    @DisplayName("Filters orders by buyer while preserving stable ordering and purchase snapshots")
+    void shouldFilterOrdersByBuyerAndPreserveStableOrderAndSnapshots() {
+        UUID firstId = UUID.fromString("60000000-0000-4000-8000-000000000001");
+        UUID secondId = UUID.fromString("60000000-0000-4000-8000-000000000002");
+        Order second = orderService.createOrder(validOrderBuilder().id(secondId).build());
+        orderService.createOrder(validOrderBuilder().buyerId(OTHER_BUYER_ID).build());
+        Order first = orderService.createOrder(validOrderBuilder().id(firstId).build());
+        Order later = orderService.createOrder(validOrderBuilder().createdAt(CREATED_AT.plusSeconds(1)).build());
+        entityManager.clear();
+
+        List<Order> own = orderService.getOrdersByBuyerId(BUYER_ID);
+        assertThat(own).extracting(Order::getId).containsExactly(first.getId(), second.getId(), later.getId());
+        assertThat(own).allSatisfy(order -> {
+            assertThat(order.getBuyerId()).isEqualTo(BUYER_ID);
+            assertThat(order.getItems()).containsExactlyElementsOf(first.getItems());
+            assertThat(order.getTotal()).isEqualTo(first.getTotal());
+        });
+        assertThat(orderService.getOrdersByBuyerId(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Reads only the buyer's order and hides foreign and missing orders")
+    void shouldReadOnlyOwnedOrderAndHideForeignAndMissingOrders() {
+        Order own = orderService.createOrder(validOrderBuilder().build());
+        Order foreign = orderService.createOrder(validOrderBuilder().buyerId(OTHER_BUYER_ID).build());
+        entityManager.clear();
+
+        assertThat(orderService.getOrderByIdForBuyer(own.getId(), BUYER_ID))
+                .usingRecursiveComparison().isEqualTo(own);
+        for (UUID id : List.of(foreign.getId(), UUID.randomUUID())) {
+            assertThat(catchThrowable(() -> orderService.getOrderByIdForBuyer(id, BUYER_ID)))
+                    .isInstanceOf(OrderNotFoundException.class);
+        }
+        assertThat(orderService.getOrderById(foreign.getId()).getBuyerId()).isEqualTo(OTHER_BUYER_ID);
     }
 
     @ParameterizedTest(name = "status={0}")

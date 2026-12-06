@@ -3,8 +3,10 @@ package space.cosmocats.marketplace.integration;
 import java.util.UUID;
 import java.util.Currency;
 import java.math.BigDecimal;
-import org.junit.jupiter.api.Test;
+
 import jakarta.persistence.EntityManager;
+
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,11 +24,11 @@ import space.cosmocats.marketplace.product.domain.repository.ProductSort;
 import space.cosmocats.marketplace.product.domain.repository.ProductCriteria;
 import space.cosmocats.marketplace.product.application.service.ProductService;
 import space.cosmocats.marketplace.product.application.service.impl.ProductServiceImpl;
-import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
 import space.cosmocats.marketplace.product.application.exception.ProductConflictException;
 import space.cosmocats.marketplace.product.application.exception.ProductNotFoundException;
-import space.cosmocats.marketplace.product.persistence.repository.ProductRepositoryAdapter;
+import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
 import space.cosmocats.marketplace.product.persistence.mapper.ProductPersistenceMapperImpl;
+import space.cosmocats.marketplace.product.persistence.repository.ProductRepositoryAdapter;
 import space.cosmocats.marketplace.product.persistence.mapper.CategoryPersistenceMapperImpl;
 import space.cosmocats.marketplace.product.persistence.repository.CategoryRepositoryAdapter;
 

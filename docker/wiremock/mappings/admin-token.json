@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/oauth/token/admin"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store"
+    },
+    "jsonBody": {
+      "access_token": "{{{jwt alg='RS256' iss='http://localhost:8089' aud='marketplace' sub='demo-admin-cat' maxAge='15 minutes' roles=(claims 'ADMIN')}}}",
+      "token_type": "Bearer",
+      "expires_in": 900
+    },
+    "transformers": ["response-template"]
+  }
+}

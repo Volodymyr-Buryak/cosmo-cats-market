@@ -38,3 +38,8 @@ out/
 docs/
 
 application-local.yaml
+
+.env
+
+AGENTS.md
+docker/wiremock/README.md

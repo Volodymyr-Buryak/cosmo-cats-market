@@ -3,26 +3,25 @@ package space.cosmocats.marketplace.order.domain.model;
 import java.util.List;
 import java.util.UUID;
 import java.util.Arrays;
+import java.time.Instant;
 import java.util.Currency;
 import java.util.ArrayList;
-import java.time.Instant;
 import java.math.BigDecimal;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
-
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import space.cosmocats.marketplace.product.domain.model.value.Money;
 import space.cosmocats.marketplace.order.domain.model.value.OrderItem;
+import space.cosmocats.marketplace.product.domain.model.value.Quantity;
 import space.cosmocats.marketplace.order.domain.exception.EmptyOrderException;
 import space.cosmocats.marketplace.order.domain.exception.InvalidOrderStateTransitionException;
-import space.cosmocats.marketplace.product.domain.model.value.Money;
-import space.cosmocats.marketplace.product.domain.model.value.Quantity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;

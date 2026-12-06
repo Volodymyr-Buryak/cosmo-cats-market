@@ -21,8 +21,22 @@ public class OrderRepositoryAdapter implements OrderRepository {
 
     @Override
     public List<Order> findAll() {
-        return jpaOrderRepository.findAll(Sort.by("createdAt").and(Sort.by("id")))
-                .stream().map(mapper::toDomain).toList();
+        return jpaOrderRepository.findAll(Sort.by("createdAt").and(Sort.by("id"))).stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Order> findByBuyerId(UUID buyerId) {
+        return jpaOrderRepository.findByBuyerId(buyerId, Sort.by("createdAt").and(Sort.by("id")))
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public Optional<Order> findByIdAndBuyerId(UUID id, UUID buyerId) {
+        return jpaOrderRepository.findByIdAndBuyerId(id, buyerId).map(mapper::toDomain);
     }
 
     @Override
@@ -64,4 +78,5 @@ public class OrderRepositoryAdapter implements OrderRepository {
             return true;
         }).orElse(false);
     }
+
 }

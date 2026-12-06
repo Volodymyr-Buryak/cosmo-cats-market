@@ -4,16 +4,17 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.dao.DataIntegrityViolationException;
-import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
-import space.cosmocats.marketplace.product.application.exception.ProductConflictException;
-import space.cosmocats.marketplace.product.domain.repository.CategoryRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import space.cosmocats.marketplace.product.domain.model.Product;
-import space.cosmocats.marketplace.common.pagination.PageResult;
 import org.springframework.transaction.annotation.Transactional;
+import space.cosmocats.marketplace.common.pagination.PageResult;
 import space.cosmocats.marketplace.product.domain.repository.ProductCriteria;
 import space.cosmocats.marketplace.product.application.service.ProductService;
 import space.cosmocats.marketplace.product.domain.repository.ProductRepository;
+import space.cosmocats.marketplace.product.domain.repository.CategoryRepository;
+import space.cosmocats.marketplace.product.application.exception.ProductConflictException;
 import space.cosmocats.marketplace.product.application.exception.ProductNotFoundException;
+import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Product createProduct(Product product) {
         if (productRepository.findById(product.getId()).isPresent()) {
             throw new ProductConflictException(product.getId());
@@ -50,6 +52,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Product updateProduct(Product product) {
         if (productRepository.findById(product.getId()).isEmpty()) {
             throw new ProductNotFoundException(product.getId());
@@ -65,6 +68,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteProduct(UUID id) {
         try {
             if (!productRepository.deleteById(id)) {

@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import space.cosmocats.marketplace.order.domain.model.Order;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 import space.cosmocats.marketplace.order.domain.model.value.OrderItem;
@@ -24,15 +25,33 @@ import space.cosmocats.marketplace.order.application.exception.OrderNotFoundExce
 @Transactional(readOnly = true)
 public class OrderServiceImpl implements OrderService {
 
+    private static final String BUYER_READ_ACCESS = "hasRole('ADMIN') or "
+            + "(hasRole('USER') and @currentBuyerService.isCurrentBuyer(#buyerId))";
+
     private final ProductService productService;
     private final OrderRepository orderRepository;
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Order> getAllOrders() {
         return orderRepository.findAll();
     }
 
     @Override
+    @PreAuthorize(BUYER_READ_ACCESS)
+    public List<Order> getOrdersByBuyerId(UUID buyerId) {
+        return orderRepository.findByBuyerId(buyerId);
+    }
+
+    @Override
+    @PreAuthorize(BUYER_READ_ACCESS)
+    public Order getOrderByIdForBuyer(UUID id, UUID buyerId) {
+        return orderRepository.findByIdAndBuyerId(id, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public Order getOrderById(UUID id) {
         return orderRepository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException(id));
@@ -40,6 +59,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN') and @currentBuyerService.isCurrentBuyer(#command.buyerId())")
     public Order createOrder(CreateOrderCommand command) {
         List<OrderItem> items = new ArrayList<>();
 
@@ -59,6 +79,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Order updateStatus(UUID id, OrderStatus status) {
         Order stored = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new OrderNotFoundException(id));
@@ -68,6 +89,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN') and @currentBuyerService.isCurrentBuyer(#order.getBuyerId())")
     public Order createOrder(Order order) {
         return persistNewOrder(order);
     }
@@ -90,6 +112,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Order updateOrder(Order order) {
         Order stored = orderRepository.findByIdForUpdate(order.getId())
                 .orElseThrow(() -> new OrderNotFoundException(order.getId()));
@@ -123,6 +146,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteOrder(UUID id) {
         Order stored = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new OrderNotFoundException(id));

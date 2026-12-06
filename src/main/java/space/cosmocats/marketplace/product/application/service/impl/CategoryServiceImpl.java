@@ -6,6 +6,7 @@ import java.util.HashSet;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import space.cosmocats.marketplace.product.domain.model.Category;
 import space.cosmocats.marketplace.product.application.service.CategoryService;
@@ -18,6 +19,7 @@ import space.cosmocats.marketplace.product.domain.exception.CategoryHierarchyCyc
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CategoryServiceImpl implements CategoryService {
+
     private final CategoryRepository categoryRepository;
 
     @Override
@@ -38,6 +40,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Category createCategory(Category category) {
         categoryRepository.lockForMutation();
 
@@ -57,6 +60,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Category updateCategory(Category category) {
         categoryRepository.lockForMutation();
 
@@ -72,10 +76,12 @@ public class CategoryServiceImpl implements CategoryService {
         } catch (DataIntegrityViolationException ex) {
             throw new CategoryConflictException(category.getId(), ex);
         }
+
     }
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteCategory(UUID id) {
         categoryRepository.lockForMutation();
 

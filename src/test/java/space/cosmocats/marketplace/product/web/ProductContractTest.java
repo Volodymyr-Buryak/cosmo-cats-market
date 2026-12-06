@@ -7,12 +7,6 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.stream.Stream;
 
-import com.atlassian.oai.validator.model.Request;
-import com.atlassian.oai.validator.mockmvc.MockMvcRequest;
-import com.atlassian.oai.validator.mockmvc.MockMvcResponse;
-import com.atlassian.oai.validator.OpenApiInteractionValidator;
-import com.atlassian.oai.validator.report.LevelResolverFactory;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +17,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.atlassian.oai.validator.report.ValidationReport;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpMethod;
@@ -32,12 +25,20 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import space.cosmocats.marketplace.product.web.controller.ProductController;
-import space.cosmocats.marketplace.product.web.mapper.ProductMapperImpl;
+
+import com.atlassian.oai.validator.model.Request;
+import com.atlassian.oai.validator.mockmvc.MockMvcRequest;
+import com.atlassian.oai.validator.mockmvc.MockMvcResponse;
+import com.atlassian.oai.validator.report.ValidationReport;
+import com.atlassian.oai.validator.OpenApiInteractionValidator;
+import com.atlassian.oai.validator.report.LevelResolverFactory;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -48,25 +49,33 @@ import space.cosmocats.marketplace.product.domain.model.Product;
 import space.cosmocats.marketplace.product.web.dto.ProductRequest;
 import space.cosmocats.marketplace.product.domain.model.value.Money;
 import space.cosmocats.marketplace.product.domain.model.value.Quantity;
+import space.cosmocats.marketplace.product.web.mapper.ProductMapperImpl;
 import space.cosmocats.marketplace.product.domain.repository.ProductSort;
 import space.cosmocats.marketplace.common.web.error.model.ApiProblemFactory;
+import space.cosmocats.marketplace.product.web.controller.ProductController;
 import space.cosmocats.marketplace.product.domain.repository.ProductCriteria;
 import space.cosmocats.marketplace.product.application.service.ProductService;
+import space.cosmocats.marketplace.common.security.AuthenticatedMvcTestConfiguration;
+import space.cosmocats.marketplace.product.application.exception.ProductConflictException;
 import space.cosmocats.marketplace.product.application.exception.ProductNotFoundException;
 import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
-import space.cosmocats.marketplace.product.application.exception.ProductConflictException;
 
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
+
 import static org.assertj.core.api.Assertions.assertThat;
-import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
+import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
+
+@ActiveProfiles("test")
+@MockitoBean(types = JwtDecoder.class)
 @WebMvcTest(ProductController.class)
 @Isolated("Shares the mocked ProductService with other MVC tests")
-@Import({ProductMapperImpl.class, ApiProblemFactory.class, LocaleConfig.class})
+@Import({AuthenticatedMvcTestConfiguration.class, ProductMapperImpl.class, ApiProblemFactory.class, LocaleConfig.class})
 class ProductContractTest {
 
     private static final String API_BASE_PATH = "/api/v1";

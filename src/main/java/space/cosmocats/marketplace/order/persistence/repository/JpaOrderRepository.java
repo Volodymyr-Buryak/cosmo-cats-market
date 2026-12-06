@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.Optional;
 import jakarta.persistence.LockModeType;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -22,6 +22,12 @@ public interface JpaOrderRepository extends JpaRepository<OrderEntity, UUID> {
     @Override
     @EntityGraph(attributePaths = "items")
     List<OrderEntity> findAll(Sort sort);
+
+    @EntityGraph(attributePaths = "items")
+    List<OrderEntity> findByBuyerId(UUID buyerId, Sort sort);
+
+    @EntityGraph(attributePaths = "items")
+    Optional<OrderEntity> findByIdAndBuyerId(UUID id, UUID buyerId);
 
     @Query("""
             select i.productId as productId, p.name as productName, sum(i.quantity) as quantitySold
