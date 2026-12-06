@@ -1,3 +1,34 @@
+spring:
+  config:
+    activate:
+      on-profile: "!no-auth"
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          authorities-claim-name: roles
+          authority-prefix: ROLE_
+          jws-algorithms:
+            - RS256
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8089/.well-known/jwks.json}
+          issuer-uri: ${JWT_ISSUER:http://localhost:8089}
+          audiences:
+            - ${JWT_AUDIENCE:marketplace}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "github & !no-auth"
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID}
+            client-secret: ${GITHUB_CLIENT_SECRET}
+
+---
 server:
   port: 8080
   servlet:
@@ -6,6 +37,14 @@ server:
 spring:
   application:
     name: marketplace
+  web:
+    error:
+      include-message: never
+      include-binding-errors: never
+      include-exception: false
+      include-stacktrace: never
+  mvc:
+    log-request-details: false
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -24,3 +63,8 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.nimbusds: INFO

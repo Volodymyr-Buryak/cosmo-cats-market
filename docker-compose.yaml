@@ -1,6 +1,14 @@
 name: marketplace
 
 services:
+  wiremock:
+    build: ./docker/wiremock
+    image: marketplace-wiremock:3.13.2-jwt0.3.0
+    ports:
+      - "127.0.0.1:8089:8080"
+    volumes:
+      - ./docker/wiremock/mappings:/home/wiremock/mappings:ro
+
   postgres:
     image: postgres:17
     environment:
