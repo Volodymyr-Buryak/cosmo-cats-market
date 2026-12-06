@@ -23,6 +23,33 @@ public class ApiProblemFactory {
 
     private final MessageSource messageSource;
 
+    public ApiProblem unauthorized(WebRequest request) {
+        return securityProblem(HttpStatus.UNAUTHORIZED, "unauthorized",
+                "A valid Bearer token is required to access this resource.", request);
+    }
+
+    public ApiProblem forbidden(WebRequest request) {
+        return securityProblem(HttpStatus.FORBIDDEN, "forbidden",
+                "You do not have permission to access this resource.", request);
+    }
+
+    public ApiProblem invalidAuthenticationRequest(WebRequest request) {
+        return securityProblem(HttpStatus.BAD_REQUEST, "invalid-authentication-request",
+                "The Bearer authentication request is invalid.", request);
+    }
+
+    private ApiProblem securityProblem(HttpStatus status, String code, String defaultDetail, WebRequest request) {
+        return ApiProblem.builder()
+                .status(status)
+                .type(errorType(code))
+                .title(messageSource.getMessage("error." + code + ".title", null,
+                        status.getReasonPhrase(), request.getLocale()))
+                .detail(messageSource.getMessage("error." + code + ".detail", null,
+                        defaultDetail, request.getLocale()))
+                .instance(resolveRequestInstance(request))
+                .build();
+    }
+
     public ApiProblem notFound(NotFoundException exception, WebRequest request) {
         return ApiProblem.builder()
                 .status(HttpStatus.NOT_FOUND)
