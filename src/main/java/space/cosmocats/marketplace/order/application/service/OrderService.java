@@ -7,11 +7,13 @@ import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 import space.cosmocats.marketplace.order.application.command.CreateOrderCommand;
 
 public interface OrderService {
+    void deleteOrder(UUID id);
     List<Order> getAllOrders();
     Order getOrderById(UUID id);
     Order createOrder(Order order);
+    Order updateOrder(Order order);
+    List<Order> getOrdersByBuyerId(UUID buyerId);
     Order createOrder(CreateOrderCommand command);
     Order updateStatus(UUID id, OrderStatus status);
-    Order updateOrder(Order order);
-    void deleteOrder(UUID id);
+    Order getOrderByIdForBuyer(UUID id, UUID buyerId);
 }

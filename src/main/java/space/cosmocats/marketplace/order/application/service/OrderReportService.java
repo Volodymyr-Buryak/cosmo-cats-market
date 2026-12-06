@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 import space.cosmocats.marketplace.order.domain.model.PopularProduct;
@@ -22,6 +23,7 @@ public class OrderReportService {
 
     private final OrderReportRepository repository;
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<PopularProduct> getPopularProducts(int limit) {
         return repository.findPopularProducts(PURCHASED_STATUSES, limit);
     }

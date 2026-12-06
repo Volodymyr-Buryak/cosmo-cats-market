@@ -6,5 +6,12 @@ import java.time.Instant;
 import java.math.BigDecimal;
 import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 
-public record OrderResponse(UUID id, UUID buyerId, Instant createdAt, OrderStatus status,
-                            List<OrderItemResponse> items, BigDecimal total, String currency) {}
+public record OrderResponse(
+        UUID id,
+        UUID buyerId,
+        Instant createdAt,
+        OrderStatus status,
+        List<OrderItemResponse> items,
+        BigDecimal total,
+        String currency
+) {}
