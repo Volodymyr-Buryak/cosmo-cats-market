@@ -4,7 +4,7 @@ info:
   description: "CRUD and name lookup API for the hierarchical product catalogue in the Cosmo Cats intergalactic marketplace."
   version: "1.0.0"
 servers:
-  - url: "http://localhost:8081/marketplace/api/v1"
+  - url: "/marketplace/api/v1"
     description: "Local development server"
 tags:
   - name: "Categories"
@@ -12,6 +12,7 @@ tags:
 paths:
   /categories:
     get:
+      security: []
       tags:
         - "Categories"
       summary: "Get all categories"
@@ -77,7 +78,7 @@ paths:
               schema:
                 type: "string"
                 format: "uri"
-              example: "http://localhost:8081/marketplace/api/v1/categories/20000000-0000-4000-8000-000000000001"
+              example: "/marketplace/api/v1/categories/20000000-0000-4000-8000-000000000001"
         '400':
           description: "The body is missing, malformed, contains an invalid UUID, or fails field validation."
           content:
@@ -138,6 +139,7 @@ paths:
                   '$ref': "#/components/examples/InternalServerError"
   /categories/by-name:
     get:
+      security: []
       tags:
         - "Categories"
       summary: "Get a category by name"
@@ -187,6 +189,7 @@ paths:
                   '$ref': "#/components/examples/InternalServerErrorByName"
   /categories/{id}:
     get:
+      security: []
       tags:
         - "Categories"
       summary: "Get a category by ID"
@@ -378,7 +381,17 @@ paths:
               examples:
                 internalServerErrorById:
                   '$ref': "#/components/examples/InternalServerErrorById"
+security:
+  - bearerAuth: []
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT from local WireMock. Enter the token without the Bearer prefix.
+
   parameters:
     AcceptLanguage:
       in: "header"

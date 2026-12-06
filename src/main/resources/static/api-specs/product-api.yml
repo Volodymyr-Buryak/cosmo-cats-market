@@ -6,7 +6,7 @@ info:
   version: 1.0.0
 
 servers:
-  - url: http://localhost:8081/marketplace/api/v1
+  - url: /marketplace/api/v1
     description: Local development server
 
 tags:
@@ -16,6 +16,7 @@ tags:
 paths:
   /products:
     get:
+      security: []
       tags:
         - Products
       summary: Get a page of products
@@ -169,6 +170,7 @@ paths:
 
   /products/{id}:
     get:
+      security: []
       tags:
         - Products
       summary: Get a product by ID
@@ -382,7 +384,17 @@ paths:
                 internalServerError:
                   $ref: '#/components/examples/InternalServerErrorById'
 
+security:
+  - bearerAuth: []
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT from local WireMock. Enter the token without the Bearer prefix.
+
   parameters:
     AcceptLanguage:
       in: header
