@@ -5,10 +5,10 @@ import java.util.UUID;
 import space.cosmocats.marketplace.product.domain.model.Category;
 
 public interface CategoryService {
+    void deleteCategory(UUID id);
     List<Category> getAllCategories();
     Category getCategoryById(UUID id);
-    java.util.Optional<Category> findCategoryByName(String name);
     Category createCategory(Category category);
     Category updateCategory(Category category);
-    void deleteCategory(UUID id);
+    java.util.Optional<Category> findCategoryByName(String name);
 }

@@ -32,4 +32,5 @@ public record PageResult<T>(
                 .totalPages(totalPages)
                 .build();
     }
+
 }
