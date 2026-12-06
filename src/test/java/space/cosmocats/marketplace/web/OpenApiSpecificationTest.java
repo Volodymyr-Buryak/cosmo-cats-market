@@ -1,21 +1,24 @@
 package space.cosmocats.marketplace.web;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
+import java.util.HashMap;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import org.springframework.core.io.ClassPathResource;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.core.io.ClassPathResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,9 +27,11 @@ class OpenApiSpecificationTest {
     private static final List<String> SPECIFICATIONS = List.of(
             "product-api.yml", "category-api.yml", "order-api.yml", "report-api.yml"
     );
+
     private static final Set<String> HTTP_METHODS = Set.of(
             "get", "put", "post", "delete", "options", "head", "patch", "trace"
     );
+
     private static final YAMLMapper YAML_MAPPER = new YAMLMapper();
 
     @ParameterizedTest
@@ -47,6 +52,27 @@ class OpenApiSpecificationTest {
         JsonNode document = YAML_MAPPER.readTree(readSpecification(specification));
 
         assertReferencesResolve(document, document, specification);
+    }
+
+    @Test
+    @DisplayName("Documents Bearer authentication and keeps catalog reads public")
+    void shouldDocumentBearerAndKeepCatalogReadsPublic() throws IOException {
+        for (String specification : SPECIFICATIONS) {
+            JsonNode document = YAML_MAPPER.readTree(readSpecification(specification));
+            assertThat(document.at("/components/securitySchemes/bearerAuth/type").asText()).isEqualTo("http");
+            assertThat(document.at("/components/securitySchemes/bearerAuth/scheme").asText()).isEqualTo("bearer");
+            assertThat(document.at("/security/0/bearerAuth").isArray()).isTrue();
+            assertThat(document.at("/servers/0/url").asText()).isEqualTo("/marketplace/api/v1");
+            if (specification.equals("product-api.yml") || specification.equals("category-api.yml")) {
+                for (JsonNode path : document.path("paths")) {
+                    JsonNode get = path.get("get");
+                    if (get != null) {
+                        assertThat(get.path("security").isArray()).isTrue();
+                        assertThat(get.path("security").size()).isZero();
+                    }
+                }
+            }
+        }
     }
 
     @Test

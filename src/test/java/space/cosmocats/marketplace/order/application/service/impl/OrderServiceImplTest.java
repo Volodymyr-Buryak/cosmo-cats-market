@@ -1,33 +1,44 @@
 package space.cosmocats.marketplace.order.application.service.impl;
 
-import java.util.Optional;
 import java.util.UUID;
-import java.util.Currency;
-import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Currency;
+import java.util.Optional;
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.Mock;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
-import space.cosmocats.marketplace.order.application.command.CreateOrderCommand;
-import space.cosmocats.marketplace.order.domain.repository.OrderRepository;
+
 import space.cosmocats.marketplace.order.domain.model.Order;
-import space.cosmocats.marketplace.order.domain.model.OrderStatus;
-import space.cosmocats.marketplace.product.application.service.ProductService;
 import space.cosmocats.marketplace.product.domain.model.Product;
+import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 import space.cosmocats.marketplace.product.domain.model.value.Money;
 import space.cosmocats.marketplace.product.domain.model.value.Quantity;
+import space.cosmocats.marketplace.order.domain.repository.OrderRepository;
+import space.cosmocats.marketplace.product.application.service.ProductService;
+import space.cosmocats.marketplace.order.application.command.CreateOrderCommand;
+
 import static org.mockito.Mockito.*;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceImplTest {
     private static final UUID ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
-    @Mock private OrderRepository orderRepository;
-    @Mock private ProductService productService;
-    @InjectMocks private OrderServiceImpl orderService;
+
+    @Mock
+    private OrderRepository orderRepository;
+
+    @Mock
+    private ProductService productService;
+
+    @InjectMocks
+    private OrderServiceImpl orderService;
 
     @Test
     @DisplayName("Creates order lines from the current catalog snapshot")

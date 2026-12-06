@@ -1,74 +1,92 @@
 package space.cosmocats.marketplace.web;
 
-import java.io.IOException;
-import java.math.BigDecimal;
+import java.util.Map;
+import java.util.List;
+import java.util.UUID;
 import java.time.Instant;
 import java.util.Currency;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
+import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.stream.Stream;
 
-import com.atlassian.oai.validator.OpenApiInteractionValidator;
-import com.atlassian.oai.validator.mockmvc.MockMvcRequest;
-import com.atlassian.oai.validator.mockmvc.MockMvcResponse;
-import com.atlassian.oai.validator.report.LevelResolverFactory;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import space.cosmocats.marketplace.common.config.LocaleConfig;
-import space.cosmocats.marketplace.common.web.error.model.ApiProblemFactory;
-import space.cosmocats.marketplace.order.application.command.CreateOrderCommand;
-import space.cosmocats.marketplace.order.application.exception.OrderConflictException;
-import space.cosmocats.marketplace.order.application.exception.OrderNotFoundException;
-import space.cosmocats.marketplace.order.application.service.OrderReportService;
-import space.cosmocats.marketplace.order.application.service.OrderService;
-import space.cosmocats.marketplace.order.domain.exception.InvalidOrderStateTransitionException;
+
+import com.atlassian.oai.validator.mockmvc.MockMvcRequest;
+import com.atlassian.oai.validator.mockmvc.MockMvcResponse;
+import com.atlassian.oai.validator.OpenApiInteractionValidator;
+import com.atlassian.oai.validator.report.LevelResolverFactory;
+
 import space.cosmocats.marketplace.order.domain.model.Order;
-import space.cosmocats.marketplace.order.domain.model.OrderStatus;
-import space.cosmocats.marketplace.order.domain.model.PopularProduct;
-import space.cosmocats.marketplace.order.domain.model.value.OrderItem;
 import space.cosmocats.marketplace.order.web.OrderController;
 import space.cosmocats.marketplace.order.web.OrderMapperImpl;
+import space.cosmocats.marketplace.common.config.LocaleConfig;
+import space.cosmocats.marketplace.product.domain.model.Category;
+import space.cosmocats.marketplace.order.domain.model.OrderStatus;
 import space.cosmocats.marketplace.order.web.OrderReportController;
 import space.cosmocats.marketplace.order.web.OrderReportMapperImpl;
+import space.cosmocats.marketplace.product.domain.model.value.Money;
+import space.cosmocats.marketplace.order.domain.model.PopularProduct;
+import space.cosmocats.marketplace.order.domain.model.value.OrderItem;
+import space.cosmocats.marketplace.product.domain.model.value.Quantity;
+import space.cosmocats.marketplace.auth.application.CurrentBuyerService;
+import space.cosmocats.marketplace.product.web.mapper.CategoryMapperImpl;
+import space.cosmocats.marketplace.order.application.service.OrderService;
+import space.cosmocats.marketplace.common.web.error.model.ApiProblemFactory;
+import space.cosmocats.marketplace.product.web.controller.CategoryController;
+import space.cosmocats.marketplace.product.application.service.CategoryService;
+import space.cosmocats.marketplace.order.application.command.CreateOrderCommand;
+import space.cosmocats.marketplace.order.application.service.OrderReportService;
+import space.cosmocats.marketplace.common.security.AuthenticatedMvcTestConfiguration;
+import space.cosmocats.marketplace.order.application.exception.OrderConflictException;
+import space.cosmocats.marketplace.order.application.exception.OrderNotFoundException;
 import space.cosmocats.marketplace.product.application.exception.CategoryConflictException;
 import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
-import space.cosmocats.marketplace.product.application.service.CategoryService;
 import space.cosmocats.marketplace.product.domain.exception.CategoryHierarchyCycleException;
-import space.cosmocats.marketplace.product.domain.model.Category;
-import space.cosmocats.marketplace.product.domain.model.value.Money;
-import space.cosmocats.marketplace.product.domain.model.value.Quantity;
-import space.cosmocats.marketplace.product.web.controller.CategoryController;
-import space.cosmocats.marketplace.product.web.mapper.CategoryMapperImpl;
+import space.cosmocats.marketplace.order.domain.exception.InvalidOrderStateTransitionException;
+import space.cosmocats.marketplace.order.application.service.impl.AuthenticatedOrderQueryService;
 
-import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
+import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
+
+@ActiveProfiles("test")
+@MockitoBean(types = JwtDecoder.class)
 @WebMvcTest({CategoryController.class, OrderController.class, OrderReportController.class})
-@Import({CategoryMapperImpl.class, OrderMapperImpl.class, OrderReportMapperImpl.class,
-        ApiProblemFactory.class, LocaleConfig.class})
+@Import({
+        AuthenticatedOrderQueryService.class,
+        ApiProblemFactory.class, LocaleConfig.class,
+        OrderMapperImpl.class, OrderReportMapperImpl.class,
+        AuthenticatedMvcTestConfiguration.class, CategoryMapperImpl.class
+})
 @Isolated("Contract tests share mocked services with MVC tests")
 class MarketplaceContractTest {
     private static final UUID ID = UUID.fromString("30000000-0000-4000-8000-000000000001");
@@ -80,12 +98,23 @@ class MarketplaceContractTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private CategoryService categoryService;
+
     @MockitoBean
     private OrderService orderService;
+
     @MockitoBean
     private OrderReportService reportService;
+
+    @MockitoBean
+    private CurrentBuyerService currentBuyer;
+
+    @BeforeEach
+    void configureBuyer() {
+        when(currentBuyer.requireBuyerId()).thenReturn(ID);
+    }
 
     @BeforeAll
     static void loadContracts() throws IOException {

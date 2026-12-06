@@ -1,40 +1,39 @@
 package space.cosmocats.marketplace.product.web;
 
-import java.util.List;
 import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 import java.util.Currency;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.stream.Stream;
 
-import space.cosmocats.marketplace.product.web.controller.ProductController;
-import space.cosmocats.marketplace.product.web.mapper.ProductMapperImpl;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
-import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import org.mockito.ArgumentCaptor;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpHeaders;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import space.cosmocats.marketplace.common.config.LocaleConfig;
 import space.cosmocats.marketplace.common.pagination.PageResult;
@@ -42,11 +41,14 @@ import space.cosmocats.marketplace.product.domain.model.Product;
 import space.cosmocats.marketplace.product.domain.model.value.Money;
 import space.cosmocats.marketplace.common.exception.ConflictException;
 import space.cosmocats.marketplace.product.domain.model.value.Quantity;
+import space.cosmocats.marketplace.product.web.mapper.ProductMapperImpl;
 import space.cosmocats.marketplace.product.domain.repository.ProductSort;
 import space.cosmocats.marketplace.common.web.error.model.ApiProblemFactory;
+import space.cosmocats.marketplace.product.web.controller.ProductController;
 import space.cosmocats.marketplace.product.domain.repository.ProductCriteria;
 import space.cosmocats.marketplace.product.application.service.ProductService;
 import space.cosmocats.marketplace.common.exception.DomainRuleViolationException;
+import space.cosmocats.marketplace.common.security.AuthenticatedMvcTestConfiguration;
 import space.cosmocats.marketplace.product.domain.exception.InsufficientStockException;
 import space.cosmocats.marketplace.product.application.exception.ProductNotFoundException;
 
@@ -55,6 +57,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -62,8 +65,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
+@ActiveProfiles("test")
+@MockitoBean(types = JwtDecoder.class)
 @WebMvcTest(ProductController.class)
-@Import({ProductMapperImpl.class, ApiProblemFactory.class, LocaleConfig.class})
+@Import({AuthenticatedMvcTestConfiguration.class, ProductMapperImpl.class, ApiProblemFactory.class, LocaleConfig.class})
 class ProductControllerTest {
 
     private static final String PRODUCTS_PATH = "/api/v1/products";

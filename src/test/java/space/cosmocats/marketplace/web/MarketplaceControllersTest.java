@@ -1,54 +1,66 @@
 package space.cosmocats.marketplace.web;
 
 import java.util.List;
-import java.util.Optional;
-import space.cosmocats.marketplace.order.web.OrderReportController;
-import space.cosmocats.marketplace.order.web.OrderReportMapperImpl;
-import space.cosmocats.marketplace.order.application.service.OrderReportService;
-import space.cosmocats.marketplace.order.domain.model.PopularProduct;
 import java.util.UUID;
 import java.time.Instant;
-import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.Optional;
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.springframework.http.MediaType;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.springframework.test.web.servlet.MockMvc;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.beans.factory.annotation.Autowired;
-import space.cosmocats.marketplace.common.config.LocaleConfig;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import space.cosmocats.marketplace.common.web.error.model.ApiProblemFactory;
-
-import space.cosmocats.marketplace.product.domain.model.Category;
-import space.cosmocats.marketplace.product.application.service.CategoryService;
-import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
 
 import space.cosmocats.marketplace.order.domain.model.Order;
 import space.cosmocats.marketplace.order.web.OrderController;
 import space.cosmocats.marketplace.order.web.OrderMapperImpl;
+import space.cosmocats.marketplace.common.config.LocaleConfig;
+import space.cosmocats.marketplace.product.domain.model.Category;
 import space.cosmocats.marketplace.order.domain.model.OrderStatus;
+import space.cosmocats.marketplace.order.web.OrderReportController;
+import space.cosmocats.marketplace.order.web.OrderReportMapperImpl;
 import space.cosmocats.marketplace.product.domain.model.value.Money;
+import space.cosmocats.marketplace.order.domain.model.PopularProduct;
 import space.cosmocats.marketplace.order.domain.model.value.OrderItem;
 import space.cosmocats.marketplace.product.domain.model.value.Quantity;
-import space.cosmocats.marketplace.order.application.service.OrderService;
+import space.cosmocats.marketplace.auth.application.CurrentBuyerService;
 import space.cosmocats.marketplace.product.web.mapper.CategoryMapperImpl;
+import space.cosmocats.marketplace.order.application.service.OrderService;
+import space.cosmocats.marketplace.common.web.error.model.ApiProblemFactory;
 import space.cosmocats.marketplace.product.web.controller.CategoryController;
+import space.cosmocats.marketplace.product.application.service.CategoryService;
 import space.cosmocats.marketplace.order.application.command.CreateOrderCommand;
-
+import space.cosmocats.marketplace.order.application.service.OrderReportService;
+import space.cosmocats.marketplace.common.security.AuthenticatedMvcTestConfiguration;
+import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;
+import space.cosmocats.marketplace.order.application.service.impl.AuthenticatedOrderQueryService;
 
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
-
-
+@ActiveProfiles("test")
+@MockitoBean(types = JwtDecoder.class)
 @WebMvcTest({CategoryController.class, OrderController.class, OrderReportController.class})
-@Import({CategoryMapperImpl.class, OrderMapperImpl.class, OrderReportMapperImpl.class, ApiProblemFactory.class, LocaleConfig.class})
+@Import({
+        AuthenticatedOrderQueryService.class,
+        ApiProblemFactory.class, LocaleConfig.class,
+        OrderMapperImpl.class, OrderReportMapperImpl.class,
+        AuthenticatedMvcTestConfiguration.class, CategoryMapperImpl.class
+})
 class MarketplaceControllersTest {
     private static final UUID ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final String CATEGORY_JSON = "{\"name\":\"Equipment\",\"description\":\"Space equipment\"}";
@@ -64,6 +76,14 @@ class MarketplaceControllersTest {
 
     @MockitoBean
     private OrderReportService reportService;
+
+    @MockitoBean
+    private CurrentBuyerService currentBuyer;
+
+    @BeforeEach
+    void configureBuyer() {
+        when(currentBuyer.requireBuyerId()).thenReturn(ID);
+    }
 
     @Test
     @DisplayName("Creates a category and returns its location")

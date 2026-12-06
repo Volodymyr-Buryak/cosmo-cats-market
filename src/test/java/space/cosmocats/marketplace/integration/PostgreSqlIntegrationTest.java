@@ -1,8 +1,9 @@
 package space.cosmocats.marketplace.integration;
 
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.DynamicPropertyRegistry;
+
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 abstract class PostgreSqlIntegrationTest {
 

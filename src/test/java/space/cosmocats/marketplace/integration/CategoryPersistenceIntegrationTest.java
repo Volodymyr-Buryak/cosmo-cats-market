@@ -2,17 +2,21 @@ package space.cosmocats.marketplace.integration;
 
 import java.util.List;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
 import jakarta.persistence.EntityManager;
+
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
+
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import space.cosmocats.marketplace.product.domain.model.Category;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import space.cosmocats.marketplace.product.application.service.CategoryService;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+
+import space.cosmocats.marketplace.product.domain.model.Category;
+import space.cosmocats.marketplace.product.application.service.CategoryService;
 import space.cosmocats.marketplace.product.application.service.impl.CategoryServiceImpl;
 import space.cosmocats.marketplace.product.application.exception.CategoryConflictException;
 import space.cosmocats.marketplace.product.application.exception.CategoryNotFoundException;

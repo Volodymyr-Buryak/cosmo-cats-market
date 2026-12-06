@@ -5,8 +5,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
-import space.cosmocats.marketplace.product.persistence.entity.CategoryEntity;
 import space.cosmocats.marketplace.product.persistence.entity.ProductEntity;
+import space.cosmocats.marketplace.product.persistence.entity.CategoryEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
